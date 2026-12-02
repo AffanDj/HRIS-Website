@@ -43,6 +43,39 @@ export interface LeaveRequest {
     rejectReason?: string;
 }
 
+export interface BonusRecord {
+    id: number;
+    title: string;
+    amount: number;
+    date: string;
+    status: 'Dibayarkan' | 'Terjadwal';
+}
+
+export interface PayslipRecord {
+    id: number;
+    period: string;
+    baseSalary: number;
+    totalAllowance: number;
+    totalBonus: number;
+    totalDeduction: number;
+    netSalary: number;
+    status: 'Lunas' | 'Diproses';
+    paidAt: string;
+}
+
+export interface EmployeePayroll {
+    employeeId: number;
+    baseSalary: number;
+    transportAllowance: number;
+    mealAllowance: number;
+    bpjsDeduction: number;
+    taxDeduction: number;
+    bankName: string;
+    bankAccount: string;
+    bonuses: BonusRecord[];
+    payslips: PayslipRecord[];
+}
+
 const today = new Date().toISOString().split('T')[0]
 const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0]
 
@@ -808,6 +841,95 @@ export const AttendanceLogs = ref<AttendanceLog[]>(savedAttendanceLogs ? JSON.pa
 const savedLeaveRequests = localStorage.getItem('nexus_leaves') || localStorage.getItem('nexus_leaveRequests')
 export const leaveRequests = ref<LeaveRequest[]>(savedLeaveRequests ? JSON.parse(savedLeaveRequests) : defaultLeaveRequests)
 
+const savedPayrollRecords = localStorage.getItem('nexus_payroll')
+export const PayrollRecords = ref<Record<number, EmployeePayroll>>(savedPayrollRecords ? JSON.parse(savedPayrollRecords) : {})
+
+export const getEmployeePayroll = (emp: Employee): EmployeePayroll => {
+    const existing = PayrollRecords.value[emp.id]
+    if (existing) return existing
+
+    const roleText = emp.position.toLowerCase()
+    let baseSalary = 8500000
+    if (roleText.includes('vp') || roleText.includes('chief') || roleText.includes('general manager')) {
+        baseSalary = 24000000
+    } else if (roleText.includes('manager') || roleText.includes('architect')) {
+        baseSalary = 16500000
+    } else if (roleText.includes('senior') || roleText.includes('analyst') || roleText.includes('engineer')) {
+        baseSalary = 12500000
+    }
+
+    const transportAllowance = 750000
+    const mealAllowance = 600000
+    const bpjsDeduction = Math.round(baseSalary * 0.03)
+    const taxDeduction = Math.round(baseSalary * 0.05)
+    const totalAllowance = transportAllowance + mealAllowance
+    const totalDeduction = bpjsDeduction + taxDeduction
+    const netBase = baseSalary + totalAllowance - totalDeduction
+
+    const banks = ['BCA', 'Mandiri', 'BNI', 'BRI']
+    const bankName = banks[emp.id % banks.length] || 'BCA'
+    const bankAccount = `${1040 + (emp.id * 37) % 8900}-${String(100000 + emp.id * 7919).slice(0, 6)}`
+
+    const initialBonus = 2500000
+    const created: EmployeePayroll = {
+        employeeId: emp.id,
+        baseSalary,
+        transportAllowance,
+        mealAllowance,
+        bpjsDeduction,
+        taxDeduction,
+        bankName,
+        bankAccount,
+        bonuses: [
+            {
+                id: emp.id * 100 + 1,
+                title: 'Bonus Kinerja Q3',
+                amount: initialBonus,
+                date: '2026-10-25',
+                status: 'Dibayarkan',
+            },
+        ],
+        payslips: [
+            {
+                id: emp.id * 1000 + 3,
+                period: 'November 2026',
+                baseSalary,
+                totalAllowance,
+                totalBonus: 0,
+                totalDeduction,
+                netSalary: netBase,
+                status: 'Lunas',
+                paidAt: '25 Nov 2026',
+            },
+            {
+                id: emp.id * 1000 + 2,
+                period: 'Oktober 2026',
+                baseSalary,
+                totalAllowance,
+                totalBonus: initialBonus,
+                totalDeduction,
+                netSalary: netBase + initialBonus,
+                status: 'Lunas',
+                paidAt: '25 Okt 2026',
+            },
+            {
+                id: emp.id * 1000 + 1,
+                period: 'September 2026',
+                baseSalary,
+                totalAllowance,
+                totalBonus: 0,
+                totalDeduction,
+                netSalary: netBase,
+                status: 'Lunas',
+                paidAt: '25 Sep 2026',
+            },
+        ],
+    }
+
+    PayrollRecords.value[emp.id] = created
+    return created
+}
+
 watch(Employees, (newVal) => {
     localStorage.setItem('nexus_employees', JSON.stringify(newVal))
 }, { deep: true })
@@ -818,4 +940,8 @@ watch(AttendanceLogs, (newVal) => {
 
 watch(leaveRequests, (newVal) => {
     localStorage.setItem('nexus_leaves', JSON.stringify(newVal))
+}, { deep: true })
+
+watch(PayrollRecords, (newVal) => {
+    localStorage.setItem('nexus_payroll', JSON.stringify(newVal))
 }, { deep: true })

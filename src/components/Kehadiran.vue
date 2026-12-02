@@ -478,9 +478,9 @@ onBeforeUnmount(() => {
 .timeline-list::before {
   content: '';
   position: absolute;
-  top: 16px;
+  top: 19px;
   bottom: 16px;
-  left: 5px;
+  left: 0px;
   width: 2px;
   background-color: var(--border-color);
 }
