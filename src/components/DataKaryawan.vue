@@ -150,150 +150,264 @@
     </div>
 
     <div v-if="isModalOpen" class="modal-backdrop modal-enter" @click.self="isModalOpen = false">
-      <div class="modal-dialog">
-        <div class="modal-accent-bar"></div>
-        
-        <div class="modal-head">
-          <div class="modal-head-text">
-            <h4 class="modal-title">
-              <span class="modal-title-icon" :class="isEditMode ? 'icon-mode-edit' : 'icon-mode-add'">
-                <svg v-if="isEditMode" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
-                <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                  <circle cx="8.5" cy="7" r="4"/>
-                  <line x1="20" y1="8" x2="20" y2="14"/>
-                  <line x1="23" y1="11" x2="17" y2="11"/>
-                </svg>
-              </span>
-              {{ isEditMode ? 'Edit Data Karyawan' : 'Tambah Karyawan Baru' }}
-            </h4>
-            <p class="modal-subtitle">
-              {{ isEditMode ? 'Perbarui informasi dan kredensial karyawan' : 'Daftarkan anggota tim baru ke dalam portal perusahaan' }}
-            </p>
-          </div>
-          <button class="btn-close-modal" @click="isModalOpen = false" aria-label="Tutup">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="modal-spotlight">
-          <div v-if="isEditMode" class="spotlight-content">
-            <div class="spotlight-avatar">{{ getInitials(newEmp.name) }}</div>
-            <div class="spotlight-meta">
-              <div class="spotlight-name">{{ newEmp.name || 'Nama Karyawan' }}</div>
-              <div class="spotlight-desc">{{ newEmp.position || 'Posisi' }} &bull; {{ newEmp.department || 'Departemen' }}</div>
+      <div class="modal-dialog-slot">
+        <div :class="['modal-dialog', { 'is-shaking': isShaking, 'is-success': isModalSuccess }]">
+          <div
+            :class="[
+              'modal-accent-bar',
+              {
+                'accent-error': Boolean(formErrorMsg || nameError || emailError || positionError || departmentError),
+                'accent-valid': isModalSuccess || (isFormValid && !formErrorMsg)
+              }
+            ]"
+          ></div>
+          
+          <div class="modal-head">
+            <div class="modal-head-text">
+              <h4 class="modal-title">
+                <span class="modal-title-icon" :class="isEditMode ? 'icon-mode-edit' : 'icon-mode-add'">
+                  <svg v-if="isEditMode" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                  <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="8.5" cy="7" r="4"/>
+                    <line x1="20" y1="8" x2="20" y2="14"/>
+                    <line x1="23" y1="11" x2="17" y2="11"/>
+                  </svg>
+                </span>
+                {{ isEditMode ? 'Edit Data Karyawan' : 'Tambah Karyawan Baru' }}
+              </h4>
+              <p class="modal-subtitle">
+                {{ isEditMode ? 'Perbarui informasi dan kredensial karyawan' : 'Daftarkan anggota tim baru ke dalam portal perusahaan' }}
+              </p>
             </div>
-            <span class="spotlight-badge" :class="getStatusClass(newEmp.status || 'Aktif')">
-              {{ newEmp.status || 'Aktif' }}
-            </span>
-          </div>
-          <div v-else class="spotlight-content">
-            <div class="spotlight-avatar avatar-add">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            <button class="btn-close-modal" @click="isModalOpen = false" aria-label="Tutup">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
-            </div>
-            <div class="spotlight-meta">
-              <div class="spotlight-name">Pendaftaran Akun Baru</div>
-              <div class="spotlight-desc">Karyawan akan otomatis terdaftar dengan status kerja aktif</div>
-            </div>
-          </div>
-        </div>
-
-        <form @submit.prevent="handleSubmit" class="modal-form">
-          <div class="form-section-title">Informasi Pribadi</div>
-
-          <div class="form-field">
-            <label>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              Nama Lengkap
-            </label>
-            <div class="input-wrap">
-              <svg class="input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" v-model="newEmp.name" placeholder="Contoh: Budi Santoso" required />
-            </div>
+            </button>
           </div>
 
-          <div class="form-field">
-            <label>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              Email Perusahaan
-            </label>
-            <div class="input-wrap">
-              <svg class="input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              <input type="email" v-model="newEmp.email" placeholder="budi@nexus.com" required />
+          <div class="modal-spotlight">
+            <div v-if="isEditMode && editingEmployee" class="spotlight-content">
+              <div class="spotlight-avatar">{{ getInitials(editingEmployee.name) }}</div>
+              <div class="spotlight-meta">
+                <div class="spotlight-name">{{ editingEmployee.name }}</div>
+                <div class="spotlight-desc">{{ editingEmployee.position }} &bull; {{ editingEmployee.department }}</div>
+              </div>
+              <span class="spotlight-badge" :class="getStatusClass(editingEmployee.status)">
+                {{ editingEmployee.status }}
+              </span>
+            </div>
+            <div v-else class="spotlight-content">
+              <div class="spotlight-avatar avatar-add">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div class="spotlight-meta">
+                <div class="spotlight-name">Pendaftaran Akun Baru</div>
+                <div class="spotlight-desc">Karyawan akan otomatis terdaftar dengan status kerja aktif</div>
+              </div>
             </div>
           </div>
 
-          <div class="form-section-title">Penugasan & Peran</div>
+          <form @submit.prevent="handleSubmit" class="modal-form" novalidate>
+            <Transition name="banner-slide">
+              <div v-if="formErrorMsg" class="form-error-banner" role="alert">
+                <svg class="alert-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span>{{ formErrorMsg }}</span>
+              </div>
+            </Transition>
 
-          <div class="form-row">
-            <div class="form-field">
-              <label>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-                Posisi / Jabatan
+            <div class="form-section-title">Informasi Pribadi</div>
+
+            <div :class="['form-field', { 'field-nudge': isShaking && Boolean(nameError) }]">
+              <label for="emp-name">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Nama Lengkap
               </label>
               <div class="input-wrap">
-                <svg class="input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-                <input type="text" v-model="newEmp.position" placeholder="Frontend Developer" required />
+                <svg :class="['input-icon', { 'icon-error': Boolean(nameError), 'icon-valid': touched.name && !nameError && (newEmp.name || '').trim() }]" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input
+                  id="emp-name"
+                  type="text"
+                  v-model="newEmp.name"
+                  @blur="touched.name = true"
+                  @input="clearFormError"
+                  :class="['has-status-icon', { 'is-invalid': nameError, 'is-valid': touched.name && !nameError && (newEmp.name || '').trim() }]"
+                  :aria-invalid="Boolean(nameError)"
+                  placeholder="Contoh: Budi Santoso"
+                />
+                <Transition name="pop-check">
+                  <svg v-if="touched.name && !nameError && (newEmp.name || '').trim()" class="status-icon valid-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline class="check-path" points="20 6 9 17 4 12"/>
+                  </svg>
+                </Transition>
+              </div>
+              <Transition name="msg-slide">
+                <p v-if="nameError" class="field-error">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <span>{{ nameError }}</span>
+                </p>
+              </Transition>
+            </div>
+
+            <div :class="['form-field', { 'field-nudge': isShaking && Boolean(emailError) }]">
+              <label for="emp-email">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                Email Perusahaan
+              </label>
+              <div class="input-wrap">
+                <svg :class="['input-icon', { 'icon-error': Boolean(emailError), 'icon-valid': touched.email && !emailError && (newEmp.email || '').trim() }]" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <input
+                  id="emp-email"
+                  type="email"
+                  v-model="newEmp.email"
+                  @blur="touched.email = true"
+                  @input="clearFormError"
+                  :class="['has-status-icon', { 'is-invalid': emailError, 'is-valid': touched.email && !emailError && (newEmp.email || '').trim() }]"
+                  :aria-invalid="Boolean(emailError)"
+                  placeholder="budi@nexus.com"
+                />
+                <Transition name="pop-check">
+                  <svg v-if="touched.email && !emailError && (newEmp.email || '').trim()" class="status-icon valid-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline class="check-path" points="20 6 9 17 4 12"/>
+                  </svg>
+                </Transition>
+              </div>
+              <Transition name="msg-slide">
+                <p v-if="emailError" class="field-error">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <span>{{ emailError }}</span>
+                </p>
+              </Transition>
+            </div>
+
+            <div class="form-section-title">Penugasan & Peran</div>
+
+            <div class="form-row">
+              <div :class="['form-field', { 'field-nudge': isShaking && Boolean(positionError) }]">
+                <label for="emp-position">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                  Posisi / Jabatan
+                </label>
+                <div class="input-wrap">
+                  <svg :class="['input-icon', { 'icon-error': Boolean(positionError), 'icon-valid': touched.position && !positionError && (newEmp.position || '').trim() }]" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                  <input
+                    id="emp-position"
+                    type="text"
+                    v-model="newEmp.position"
+                    @blur="touched.position = true"
+                    @input="clearFormError"
+                    :class="['has-status-icon', { 'is-invalid': positionError, 'is-valid': touched.position && !positionError && (newEmp.position || '').trim() }]"
+                    :aria-invalid="Boolean(positionError)"
+                    placeholder="Frontend Developer"
+                  />
+                  <Transition name="pop-check">
+                    <svg v-if="touched.position && !positionError && (newEmp.position || '').trim()" class="status-icon valid-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="20 6 9 17 4 12"/>
+                    </svg>
+                  </Transition>
+                </div>
+                <Transition name="msg-slide">
+                  <p v-if="positionError" class="field-error">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>{{ positionError }}</span>
+                  </p>
+                </Transition>
+              </div>
+
+              <div :class="['form-field', { 'field-nudge': isShaking && Boolean(departmentError) }]">
+                <label for="emp-department">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></svg>
+                  Departemen
+                </label>
+                <div class="input-wrap">
+                  <svg :class="['input-icon', { 'icon-error': Boolean(departmentError) }]" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></svg>
+                  <select
+                    id="emp-department"
+                    v-model="newEmp.department"
+                    @blur="touched.department = true"
+                    @change="clearFormError"
+                    :class="{ 'is-invalid': departmentError }"
+                    :aria-invalid="Boolean(departmentError)"
+                  >
+                    <option value="Engineering">Engineering</option>
+                    <option value="Product">Product</option>
+                    <option value="Design">Design</option>
+                    <option value="Human Resources">Human Resources</option>
+                    <option value="Product Management">Product Management</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Sales">Sales</option>
+                    <option value="Support">Support</option>
+                    <option value="Services">Services</option>
+                    <option value="Accounting">Accounting</option>
+                    <option value="Legal">Legal</option>
+                    <option value="Training">Training</option>
+                    <option value="Business Development">Business Development</option>
+                    <option value="Research and Development">Research and Development</option>
+                  </select>
+                </div>
+                <Transition name="msg-slide">
+                  <p v-if="departmentError" class="field-error">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>{{ departmentError }}</span>
+                  </p>
+                </Transition>
               </div>
             </div>
 
-            <div class="form-field">
-              <label>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></svg>
-                Departemen
+            <div v-if="isEditMode" class="form-field">
+              <label for="emp-status">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                Status Kerja
               </label>
               <div class="input-wrap">
-                <svg class="input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></svg>
-                <select v-model="newEmp.department" required>
-                  <option value="Engineering">Engineering</option>
-                  <option value="Product">Product</option>
-                  <option value="Design">Design</option>
-                  <option value="Human Resources">Human Resources</option>
+                <svg class="input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                <select id="emp-status" v-model="newEmp.status">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Cuti">Cuti</option>
+                  <option value="Resign">Resign</option>
                 </select>
               </div>
             </div>
-          </div>
 
-          <div v-if="isEditMode" class="form-field">
-            <label>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
-              Status Kerja
-            </label>
-            <div class="input-wrap">
-              <svg class="input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-              <select v-model="newEmp.status" required>
-                <option value="Aktif">Aktif</option>
-                <option value="Cuti">Cuti</option>
-                <option value="Resign">Resign</option>
-              </select>
+            <div class="modal-actions">
+              <button type="button" class="btn-secondary" @click="isModalOpen = false">Batal</button>
+              <button type="submit" :disabled="isModalSuccess" :class="['btn-primary btn-modal-submit', { 'btn-success': isModalSuccess }]">
+                <Transition name="icon-swap" mode="out-in">
+                  <span v-if="isModalSuccess" key="ok" class="btn-label-row">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>{{ isEditMode ? 'Perubahan Disimpan' : 'Karyawan Ditambahkan' }}</span>
+                  </span>
+                  <span v-else key="idle" class="btn-label-row">
+                    <svg v-if="isEditMode" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <svg v-else viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>{{ isEditMode ? 'Simpan Perubahan' : 'Tambahkan Karyawan' }}</span>
+                  </span>
+                </Transition>
+              </button>
             </div>
-          </div>
-
-          <div class="modal-actions">
-            <button type="button" class="btn-secondary" @click="isModalOpen = false">Batal</button>
-            <button type="submit" class="btn-primary">
-              <svg v-if="isEditMode" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-              <svg v-else viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              <span>{{ isEditMode ? 'Simpan Perubahan' : 'Tambahkan Karyawan' }}</span>
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -361,7 +475,7 @@
 
 <script setup lang="ts">
 import { Employees } from '@/stores'
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -472,7 +586,7 @@ const filteredEmployees = computed(() => {
 })
 
 const currentPage = ref(1)
-const itemsPerPage = ref(8)
+const itemsPerPage = ref(10)
 
 watch(searchQuery, () => {
   currentPage.value = 1
@@ -493,10 +607,16 @@ const prevPage = () => {
   if (currentPage.value > 1) currentPage.value--
 }
 
+const editingEmployee = computed(() => {
+  if (!isEditMode.value || editingId.value === null) return null
+  return Employees.value.find(e => e.id === editingId.value) || null
+})
+
 const openAddModal = () => {
   isEditMode.value = false
   editingId.value = null
   newEmp.value = { name: '', email: '', position: '', department: 'Engineering', status: 'Aktif' }
+  resetValidation()
   isModalOpen.value = true
 }
 
@@ -504,16 +624,119 @@ const openEditModal = (emp: Employee) => {
   isEditMode.value = true
   editingId.value = emp.id
   newEmp.value = { ...emp }
+  resetValidation()
   isModalOpen.value = true
 }
 
+const formErrorMsg = ref('')
+const isShaking = ref(false)
+const isModalSuccess = ref(false)
+let shakeTimer: number | undefined
+const touched = reactive({
+  name: false,
+  email: false,
+  position: false,
+  department: false
+})
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const nameError = computed(() => {
+  if (!touched.name) return ''
+  const val = (newEmp.value.name || '').trim()
+  if (!val) return 'Nama lengkap wajib diisi.'
+  if (val.length < 2) return 'Nama lengkap minimal 2 karakter.'
+  return ''
+})
+
+const emailError = computed(() => {
+  if (!touched.email) return ''
+  const val = (newEmp.value.email || '').trim()
+  if (!val) return 'Email perusahaan wajib diisi.'
+  if (!emailPattern.test(val)) return 'Format email tidak valid (contoh: nama@perusahaan.com).'
+  const duplicate = Employees.value.some(
+    emp => emp.email.trim().toLowerCase() === val.toLowerCase() && emp.id !== editingId.value
+  )
+  if (duplicate) return 'Email ini sudah terdaftar pada karyawan lain.'
+  return ''
+})
+
+const positionError = computed(() => {
+  if (!touched.position) return ''
+  const val = (newEmp.value.position || '').trim()
+  if (!val) return 'Posisi atau jabatan wajib diisi.'
+  if (val.length < 2) return 'Posisi minimal 2 karakter.'
+  return ''
+})
+
+const departmentError = computed(() => {
+  if (!touched.department) return ''
+  if (!(newEmp.value.department || '').trim()) return 'Departemen wajib dipilih.'
+  return ''
+})
+
+const isFormValid = computed(() => {
+  const name = (newEmp.value.name || '').trim()
+  const email = (newEmp.value.email || '').trim()
+  const position = (newEmp.value.position || '').trim()
+  const department = (newEmp.value.department || '').trim()
+  const duplicate = Employees.value.some(
+    emp => emp.email.trim().toLowerCase() === email.toLowerCase() && emp.id !== editingId.value
+  )
+  return name.length >= 2 && emailPattern.test(email) && !duplicate && position.length >= 2 && Boolean(department)
+})
+
+const resetValidation = () => {
+  touched.name = false
+  touched.email = false
+  touched.position = false
+  touched.department = false
+  formErrorMsg.value = ''
+  isShaking.value = false
+  isModalSuccess.value = false
+}
+
+const clearFormError = () => {
+  if (formErrorMsg.value) {
+    formErrorMsg.value = ''
+  }
+}
+
+const triggerShake = () => {
+  if (shakeTimer) {
+    window.clearTimeout(shakeTimer)
+  }
+  isShaking.value = false
+  requestAnimationFrame(() => {
+    isShaking.value = true
+    shakeTimer = window.setTimeout(() => {
+      isShaking.value = false
+    }, 390)
+  })
+}
+
 const handleSubmit = () => {
+  if (isModalSuccess.value) return
+  touched.name = true
+  touched.email = true
+  touched.position = true
+  touched.department = true
+
+  if (nameError.value || emailError.value || positionError.value || departmentError.value) {
+    formErrorMsg.value = 'Periksa kembali kolom yang ditandai merah sebelum menyimpan.'
+    triggerShake()
+    return
+  }
+
+  formErrorMsg.value = ''
+  isModalSuccess.value = true
+
   if (isEditMode.value) {
     const target = Employees.value.find(e => e.id === editingId.value)
     if (target) {
-      target.name = newEmp.value.name || ''
-      target.email = newEmp.value.email || ''
-      target.position = newEmp.value.position || ''
+      target.name = (newEmp.value.name || '').trim()
+      target.email = (newEmp.value.email || '').trim()
+      target.position = (newEmp.value.position || '').trim()
       target.department = newEmp.value.department || ''
       if (newEmp.value.status) {
         target.status = newEmp.value.status
@@ -522,14 +745,18 @@ const handleSubmit = () => {
   } else {
     Employees.value.unshift({
       id: Date.now(),
-      name: newEmp.value.name || '',
-      email: newEmp.value.email || '',
-      position: newEmp.value.position || '',
+      name: (newEmp.value.name || '').trim(),
+      email: (newEmp.value.email || '').trim(),
+      position: (newEmp.value.position || '').trim(),
       department: newEmp.value.department || 'Engineering',
       status: newEmp.value.status || 'Aktif'
     })
   }
-  isModalOpen.value = false
+
+  window.setTimeout(() => {
+    isModalOpen.value = false
+    isModalSuccess.value = false
+  }, 320)
 }
 
 const deleteEmployee = (id: number) => {
@@ -547,6 +774,11 @@ const getStatusClass = (status: string) => {
   if (s === 'cuti') return 'status-leave'
   return 'status-inactive'
 }
+
+watch(editingId, (newValue) => {
+    console.log('Data editingId ter-update jadi:', newValue)
+}, { deep: true })
+
 </script>
 
 <style scoped>
@@ -893,6 +1125,30 @@ const getStatusClass = (status: string) => {
   }
 }
 
+@keyframes modalShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes fieldNudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -905,7 +1161,13 @@ const getStatusClass = (status: string) => {
   padding: 16px;
 }
 
-.modal-backdrop.modal-enter .modal-dialog {
+.modal-dialog-slot {
+  width: 100%;
+  max-width: 500px;
+}
+
+.modal-backdrop.modal-enter .modal-dialog-slot,
+.modal-backdrop.modal-enter > .modal-dialog {
   animation: modalSlideIn 0.2s ease-out;
 }
 
@@ -916,6 +1178,15 @@ const getStatusClass = (status: string) => {
   width: 100%;
   max-width: 500px;
   overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+
+.modal-dialog.is-shaking {
+  animation: modalShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.modal-dialog.is-success {
+  border-color: var(--badge-green-text);
 }
 
 .modal-dialog.modal-sm {
@@ -926,6 +1197,15 @@ const getStatusClass = (status: string) => {
   height: 3px;
   background-color: var(--primary);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
+  transition: background-color 0.25s ease;
+}
+
+.modal-accent-bar.accent-error {
+  background-color: var(--badge-red-text);
+}
+
+.modal-accent-bar.accent-valid {
+  background-color: var(--badge-green-text);
 }
 
 .modal-accent-bar.accent-danger {
@@ -1102,6 +1382,10 @@ const getStatusClass = (status: string) => {
   gap: 6px;
 }
 
+.form-field.field-nudge {
+  animation: fieldNudge 0.3s ease-in-out;
+}
+
 .form-field label {
   font-size: 12px;
   font-weight: 600;
@@ -1122,6 +1406,20 @@ const getStatusClass = (status: string) => {
   left: 11px;
   color: var(--text-muted);
   pointer-events: none;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.input-wrap:focus-within .input-icon {
+  color: var(--primary);
+  transform: scale(1.06);
+}
+
+.input-icon.icon-error {
+  color: var(--badge-red-text);
+}
+
+.input-icon.icon-valid {
+  color: var(--badge-green-text);
 }
 
 .input-wrap input,
@@ -1134,7 +1432,11 @@ const getStatusClass = (status: string) => {
   color: var(--text-main);
   font-size: 13px;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.15s ease;
+}
+
+.input-wrap input.has-status-icon {
+  padding-right: 34px;
 }
 
 .input-wrap input:focus,
@@ -1142,6 +1444,63 @@ const getStatusClass = (status: string) => {
   border-color: var(--primary);
   background-color: var(--bg-card);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.input-wrap input.is-invalid,
+.input-wrap select.is-invalid {
+  border-color: var(--badge-red-text);
+  background-color: var(--bg-card);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1);
+}
+
+.input-wrap input.is-valid {
+  border-color: var(--badge-green-text);
+}
+
+.status-icon {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+}
+
+.valid-icon {
+  color: var(--badge-green-text);
+}
+
+.check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: checkDraw 0.24s ease-out;
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--badge-red-text);
+  margin: 0;
+}
+
+.form-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background-color: var(--badge-red-bg);
+  color: var(--badge-red-text);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-left: 3px solid var(--badge-red-text);
+  padding: 9px 12px;
+  border-radius: var(--radius-input);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.alert-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .delete-employee-card {
@@ -1248,9 +1607,70 @@ const getStatusClass = (status: string) => {
   transition: all 0.15s ease;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: var(--primary-hover);
   transform: scale(1.02);
+}
+
+.btn-modal-submit {
+  min-height: 36px;
+  justify-content: center;
+}
+
+.btn-modal-submit.btn-success {
+  background-color: var(--badge-green-text);
+  cursor: default;
+}
+
+.btn-label-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.banner-slide-enter-active,
+.banner-slide-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.banner-slide-enter-from,
+.banner-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.msg-slide-enter-active,
+.msg-slide-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.msg-slide-enter-from,
+.msg-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.pop-check-enter-active,
+.pop-check-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.pop-check-enter-from,
+.pop-check-leave-to {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+.icon-swap-enter-active,
+.icon-swap-leave-active {
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.icon-swap-enter-from,
+.icon-swap-leave-to {
+  opacity: 0;
+  transform: scale(0.85);
 }
 
 .btn-danger {
